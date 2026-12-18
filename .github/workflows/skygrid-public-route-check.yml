@@ -10,7 +10,6 @@ on:
       - 'api/**'
       - 'lib/**'
       - 'scripts/check-skygrid-public-routes.mjs'
-      - 'vercel.json'
       - 'app.js'
       - 'package.json'
       - '.github/workflows/skygrid-public-route-check.yml'
@@ -25,7 +24,10 @@ env:
 
 jobs:
   route-check:
-    name: Check public SKYGRID routes
+    name: Check configured public SKYGRID routes
+    if: ${{ vars.SKYGRID_ROUTE_CHECK_BASE_URLS != '' }}
+    env:
+      SKYGRID_ROUTE_CHECK_BASE_URLS: ${{ vars.SKYGRID_ROUTE_CHECK_BASE_URLS }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

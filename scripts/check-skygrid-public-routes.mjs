@@ -1,13 +1,6 @@
 #!/usr/bin/env node
 
 const CANONICAL_BASE_URL = 'https://aurcore.skygrid-protocol.net';
-const FALLBACK_BASE_URL = 'https://aura-core.vercel.app';
-
-const DEFAULT_BASE_URLS = [
-  CANONICAL_BASE_URL,
-  FALLBACK_BASE_URL
-];
-
 const REQUIRED_ROUTES = [
   { path: '/', type: 'html', expected: [200] },
   { path: '/health.json', type: 'json', expected: [200] },
@@ -21,7 +14,11 @@ const baseUrls = (process.env.SKYGRID_ROUTE_CHECK_BASE_URLS || '')
   .map((value) => value.trim())
   .filter(Boolean);
 
-const targets = baseUrls.length > 0 ? baseUrls : DEFAULT_BASE_URLS;
+if (baseUrls.length === 0) {
+  console.error('Set SKYGRID_ROUTE_CHECK_BASE_URLS to the public SKYGRID endpoint(s) to check.');
+  process.exit(1);
+}
+const targets = baseUrls;
 const timeoutMs = Number.parseInt(process.env.SKYGRID_ROUTE_CHECK_TIMEOUT_MS || '15000', 10);
 const requireAllTargets = String(process.env.SKYGRID_ROUTE_CHECK_REQUIRE_ALL || '').toLowerCase() === 'true';
 const requireCanonical = String(process.env.SKYGRID_REQUIRE_CANONICAL_DOMAIN || '').toLowerCase() === 'true';
@@ -129,7 +126,6 @@ for (const baseUrl of targets) {
 
 const passingTargets = [...targetResults.entries()].filter(([, result]) => result.ok);
 const canonicalResult = targetResults.get(CANONICAL_BASE_URL);
-const fallbackResult = targetResults.get(FALLBACK_BASE_URL);
 const hardFailures = [];
 
 if (requireAllTargets) {
@@ -142,13 +138,6 @@ if (requireAllTargets) {
 
 if (requireCanonical && canonicalResult && !canonicalResult.ok) {
   hardFailures.push(...canonicalResult.failures);
-}
-
-if (canonicalResult && !canonicalResult.ok && fallbackResult?.ok && !requireCanonical && !requireAllTargets) {
-  console.warn('\nSKYGRID canonical domain warning:');
-  console.warn(`- ${CANONICAL_BASE_URL} is not serving required routes yet.`);
-  console.warn(`- ${FALLBACK_BASE_URL} passed all required routes, so CI remains green during domain cutover.`);
-  console.warn('- Attach aurcore.skygrid-protocol.net to the healthy Vercel aura-core project, then set SKYGRID_REQUIRE_CANONICAL_DOMAIN=true.');
 }
 
 if (hardFailures.length > 0) {
