@@ -61,7 +61,7 @@ Blocks when:
 
 Checks:
 
-- Vercel route health
+- Public route health
 - `/health.json`
 - `/api/highway/status`
 - AWS Emergency Data On-Ramp health mirror

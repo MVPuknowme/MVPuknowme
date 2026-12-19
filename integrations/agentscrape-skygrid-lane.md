@@ -47,7 +47,7 @@ AgentScrape:
 ## Allowed first use cases
 
 1. Capture screenshots of the B12 SkyGrid intake page.
-2. Capture screenshots of the Vercel runtime health page.
+2. Capture screenshots of the approved public runtime health page.
 3. Extract public metadata from partner pages.
 4. Build a public proof packet for outreach.
 5. Monitor public route pages for visible changes.
@@ -103,7 +103,6 @@ allowlisted_domains:
   - skygrid-protocol.net
   - aura-sky-skygrid-protocol-staging.b12sites.com
   - github.com
-  - vercel.app
   - mvpuknowme.com
 ```
 

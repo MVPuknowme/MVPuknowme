@@ -2,6 +2,15 @@ name: SKYGRID Public Route Check
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'api/**'
+      - 'lib/**'
+      - 'scripts/check-skygrid-public-routes.mjs'
+      - 'tests/**'
+      - 'app.js'
+      - 'package.json'
+      - '.github/workflows/skygrid-public-route-check.yml'
   push:
     branches:
       - MVPuknowme
@@ -10,7 +19,6 @@ on:
       - 'api/**'
       - 'lib/**'
       - 'scripts/check-skygrid-public-routes.mjs'
-      - 'vercel.json'
       - 'app.js'
       - 'package.json'
       - '.github/workflows/skygrid-public-route-check.yml'
@@ -25,11 +33,16 @@ env:
 
 jobs:
   route-check:
-    name: Check public SKYGRID routes
+    name: Check configured public SKYGRID routes
+    env:
+      SKYGRID_ROUTE_CHECK_BASE_URLS: ${{ vars.SKYGRID_ROUTE_CHECK_BASE_URLS }}
+      SKYGRID_ROUTE_CHECK_REQUIRE_ALL: 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -38,3 +51,4 @@ jobs:
 
       - name: Run route check
         run: node scripts/check-skygrid-public-routes.mjs
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

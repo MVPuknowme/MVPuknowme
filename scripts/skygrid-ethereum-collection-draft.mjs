@@ -83,7 +83,7 @@ function buildDraft(manifest) {
     mode: 'ethereum_l2_collection_distribution_draft_only',
     generated_at: nowIso(),
     manifest_path: manifestPath,
-    canonical_domain: manifest.canonical_domain || 'https://aurcore.skygrid-protocol.net',
+    canonical_domain: manifest.canonical_domain || null,
     safety: {
       observe_only: true,
       moves_funds: false,

@@ -7,7 +7,7 @@ Finish the SkyGrid service fast enough to protect the opportunity without overbu
 This is the minimum credible service package:
 
 - B12 public dashboard
-- stable Vercel runtime URL
+- verified public runtime URL
 - health/pulse route
 - Highway API route map
 - dispatcher demo
@@ -82,7 +82,7 @@ Use this for Web3/Base/Sun-Pay conversations.
 ### B12
 
 - Add `dashboard/b12-skygrid-runway-widget.html` to the SkyGrid intake section.
-- Replace `__SKYGRID_BASE_URL__` with the stable Vercel production URL.
+- Set `data-skygrid-base-url` on the widget’s `<section>` element to the verified public HTTPS origin.
 - Keep language: advisory, controlled pilot, proof-first.
 - Make buttons useful:
   - Pulse -> `/health.json`
@@ -94,7 +94,7 @@ Use this for Web3/Base/Sun-Pay conversations.
   - Quote $25 -> `/api/pay/quote?amount=25`
   - Device Link -> `/api/stripe/device-link`
 
-### Vercel / runtime
+### Public runtime
 
 Required public routes:
 
@@ -122,11 +122,7 @@ Import:
 postman/skygrid-runway-validation.postman_collection.json
 ```
 
-Set:
-
-```text
-baseUrl=https://YOUR-STABLE-VERCEL-DOMAIN.vercel.app
-```
+Set the collection variable `baseUrl` to the verified public HTTPS origin.
 
 Run the collection and save results as proof.
 
@@ -145,9 +141,9 @@ docs/skygrid-fast-service-finish.md
 
 ### First 15 minutes
 
-- Confirm stable Vercel production URL.
+- Verify the origin using the [public route check](skygrid-domain-operations.md).
 - Paste the B12 widget.
-- Replace `__SKYGRID_BASE_URL__`.
+- Confirm the widget points to the verified origin.
 
 ### Next 15 minutes
 

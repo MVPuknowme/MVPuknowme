@@ -22,14 +22,14 @@ The local worker:
 
 ## Windows PowerShell start
 
-From the Aura-Core repo root:
+From the repository root, set `SKYGRID_BASE_URL` to the approved HTTPS origin. Run the owner test only with permission from the equipment owner.
 
 ```powershell
 pnpm install --no-frozen-lockfile
 pnpm run local:worker:start
 ```
 
-Fallback proof target while canonical DNS is pending:
+For a separate owner-approved fallback check, set `SKYGRID_FALLBACK_PROOF_URL` to the approved fallback origin before running this command.
 
 ```powershell
 pnpm run local:worker:fallback

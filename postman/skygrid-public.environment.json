@@ -4,31 +4,31 @@
   "values": [
     {
       "key": "skygrid_base",
-      "value": "https://aurcore.skygrid-protocol.net",
+      "value": "",
       "type": "default",
       "enabled": true
     },
     {
       "key": "canonical_base",
-      "value": "https://aurcore.skygrid-protocol.net",
+      "value": "",
       "type": "default",
       "enabled": true
     },
     {
       "key": "web3_ref_base",
-      "value": "https://aurcore.skygrid-protocol.net",
+      "value": "",
       "type": "default",
       "enabled": true
     },
     {
       "key": "flaky_base",
-      "value": "https://aurcore.skygrid-protocol.net",
+      "value": "",
       "type": "default",
       "enabled": true
     },
     {
       "key": "fallback_base",
-      "value": "https://aura-core.vercel.app",
+      "value": "",
       "type": "default",
       "enabled": true
     },
@@ -42,10 +42,10 @@
   "_postman_variable_scope": "environment",
   "_postman_exported_using": "SKYGRID-safe-template",
   "_skygrid_notes": [
-    "aurcore.skygrid-protocol.net is the canonical SKYGRID app/interface domain.",
-    "aura-core.vercel.app is retained as fallback proof while DNS and Vercel aliasing settle.",
+    "Set skygrid_base to the approved public HTTPS origin before sending requests.",
+    "Set fallback_base only for an explicitly selected fallback proof.",
     "Public checks must use HTTPS and GET /health.json.",
-    "Do not attach AWS SigV4 auth or GitHub tokens to public Vercel route tests.",
+    "Do not attach AWS SigV4 auth or GitHub tokens to public route tests.",
     "Do not store real tokens, AWS keys, private keys, wallet seeds, or Postman secrets in this file."
   ]
 }

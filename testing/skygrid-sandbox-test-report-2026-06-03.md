@@ -2,7 +2,7 @@
 
 ## Scope
 
-Safe sandbox testing only. No production Vercel/AWS dashboards were modified. No private tokens or credentials were used.
+Safe sandbox testing only. No production hosting or AWS dashboards were modified. No private tokens or credentials were used.
 
 ## Public endpoint probe
 
@@ -93,11 +93,11 @@ This proves the proposed safe behavior and guardrail model are internally consis
 
 This does not prove:
 
-- Vercel production deploy is fixed
+- the production deployment is fixed
 - DNS is globally healthy
 - `/health.json` is live in production
 - `pnpm-lock.yaml` has been generated and committed in the runtime repo
-- Vercel install has passed
+- the hosting platform completed dependency installation
 - AWS health mirror is live
 
 ## Required live proof next
