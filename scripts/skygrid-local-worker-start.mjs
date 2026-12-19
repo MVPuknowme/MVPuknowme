@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import os from 'node:os';
+import { parseOrigin } from '../lib/public-origin.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -10,8 +11,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const SERVICE_NAME = 'SKYGRID Emergency Data On-Ramp';
 const WORKER_NAME = 'skygrid-local-worker';
 const VERSION = '0.1.0-owner-equipment-proof';
-const DEFAULT_BASE_URL = process.env.SKYGRID_BASE_URL || 'https://aurcore.skygrid-protocol.net';
-const FALLBACK_BASE_URL = process.env.SKYGRID_FALLBACK_PROOF_URL || 'https://aura-core.vercel.app';
+const DEFAULT_BASE_URL = process.env.SKYGRID_BASE_URL;
+const FALLBACK_BASE_URL = process.env.SKYGRID_FALLBACK_PROOF_URL;
 const PROOF_DIR = process.env.SKYGRID_LOCAL_PROOF_DIR || path.join(process.cwd(), '.skygrid', 'proofs');
 const LOOP_COUNT = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_LOOPS || '3', 10);
 const LOOP_DELAY_MS = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_DELAY_MS || '1500', 10);
@@ -19,7 +20,13 @@ const LOOP_DELAY_MS = Number.parseInt(process.env.SKYGRID_LOCAL_PROOF_DELAY_MS |
 const args = new Set(process.argv.slice(2));
 const approved = args.has('--approve-owner-test') || process.env.SKYGRID_OWNER_APPROVED === 'true';
 const useFallback = args.has('--fallback');
-const baseUrl = useFallback ? FALLBACK_BASE_URL : DEFAULT_BASE_URL;
+let baseUrl;
+try {
+  baseUrl = parseOrigin(useFallback ? FALLBACK_BASE_URL : DEFAULT_BASE_URL);
+} catch {
+  console.error(`Set ${useFallback ? 'SKYGRID_FALLBACK_PROOF_URL' : 'SKYGRID_BASE_URL'} to the approved origin.`);
+  process.exit(1);
+}
 
 function nowIso() {
   return new Date().toISOString();
@@ -62,6 +69,8 @@ async function networkProbe(targetBaseUrl) {
     const dns = await lookup(target.hostname);
     const response = await fetch(target, {
       method: 'GET',
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
       headers: {
         accept: 'application/json,*/*;q=0.8',
         'user-agent': `${WORKER_NAME}/${VERSION}`
@@ -204,10 +213,6 @@ async function main() {
     if (index < LOOP_COUNT - 1) await sleep(LOOP_DELAY_MS);
   }
 
-  if (!networkProofs.some((probe) => probe.ok) && !useFallback) {
-    networkProofs.push(await networkProbe(FALLBACK_BASE_URL));
-  }
-
   const eligibility = scoreEligibility({ deviceProfile, diskProof, networkProofs });
 
   const report = {
@@ -220,7 +225,7 @@ async function main() {
     completed_at: nowIso(),
     operator_approved_local_test: approved,
     target_base_url: baseUrl,
-    fallback_base_url: FALLBACK_BASE_URL,
+    fallback_base_url: useFallback ? baseUrl : null,
     safety: {
       owner_equipment_only: true,
       reads_private_files: false,

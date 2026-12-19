@@ -20,7 +20,7 @@ proof_required: yes
 
 ## Step 1 — Stable runtime URL
 
-- [ ] Open Vercel successful deployment.
+- [ ] Verify all configured origins using the [public route check](../docs/skygrid-domain-operations.md).
 - [ ] Copy stable public production URL.
 - [ ] Record it below:
 
@@ -34,7 +34,7 @@ SKYGRID_BASE_URL=
 - [ ] Go to SkyGrid intake section.
 - [ ] Add Integration / HTML block.
 - [ ] Paste `dashboard/b12-skygrid-runway-widget.html`.
-- [ ] Replace `__SKYGRID_BASE_URL__` with the stable Vercel URL.
+- [ ] Set `data-skygrid-base-url` on the widget’s `<section>` element to the verified public HTTPS origin.
 - [ ] Publish staging.
 
 ## Step 3 — Button check
@@ -56,7 +56,7 @@ Check device-link     -> /api/stripe/device-link
 ## Step 4 — Postman proof lane
 
 - [ ] Import `postman/skygrid-runway-validation.postman_collection.json`.
-- [ ] Set `baseUrl` to the stable Vercel URL.
+- [ ] Set `baseUrl` to the verified HTTPS origin.
 - [ ] Run the collection.
 - [ ] Save screenshot or exported results.
 - [ ] Attach result to proof packet.
@@ -99,7 +99,7 @@ The goal is simple: show whether the network is ready before stress, congestion,
 The service is launchable when:
 
 - B12 widget is live.
-- Stable Vercel URL is wired.
+- The widget points to the verified public origin.
 - Pulse route loads.
 - Postman validation passes or known staged failures are documented.
 - First partner message is sent.

@@ -35,7 +35,7 @@ docs/skygrid-runway-operator-runbook.md
 2. Go to the SkyGrid intake or dashboard section.
 3. Add an Integration / HTML block.
 4. Paste `dashboard/b12-skygrid-runway-widget.html`.
-5. Replace `__SKYGRID_BASE_URL__` with the stable Vercel production URL.
+5. Set `data-skygrid-base-url` on the widget’s `<section>` element to the verified public HTTPS origin.
 6. Publish staging.
 7. Confirm Pulse loads from `/health.json`.
 
@@ -84,11 +84,7 @@ Import:
 postman/skygrid-runway-validation.postman_collection.json
 ```
 
-Set collection variable:
-
-```text
-baseUrl=https://YOUR-SUCCESSFUL-VERCEL-DOMAIN.vercel.app
-```
+Set the collection variable `baseUrl` to the verified public HTTPS origin.
 
 Run the collection. Expected posture:
 
@@ -105,7 +101,7 @@ Run the collection. Expected posture:
 ## CLI smoke test
 
 ```bash
-BASE="https://YOUR-SUCCESSFUL-VERCEL-DOMAIN.vercel.app"
+BASE="${SKYGRID_PROOF_BASE_URL:?Set the verified HTTPS origin first}"
 
 for path in \
   "/health.json" \
