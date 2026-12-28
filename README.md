@@ -12,7 +12,7 @@
 > Skygrid** | Authorized & Protected  
 
 
-fungit add LICENSE.md README.md
+fungit add LICENSE.com README.md
 git commit -m "Add MIT license with a button for MVPuknowme"
 git push origin main
 
