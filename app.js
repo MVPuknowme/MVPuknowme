@@ -1,7 +1,7 @@
 import http from 'node:http';
-import { routeSkygridRequest, handleVercelRequest } from './lib/skygrid-runtime.mjs';
+import { routeSkygridRequest, handleSkygridRequest } from './lib/skygrid-runtime.mjs';
 
-export default handleVercelRequest;
+export default handleSkygridRequest;
 
 const isDirectRun = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 

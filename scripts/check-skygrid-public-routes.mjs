@@ -1,12 +1,6 @@
 #!/usr/bin/env node
 
-const CANONICAL_BASE_URL = 'https://aurcore.skygrid-protocol.net';
-const FALLBACK_BASE_URL = 'https://aura-core.vercel.app';
-
-const DEFAULT_BASE_URLS = [
-  CANONICAL_BASE_URL,
-  FALLBACK_BASE_URL
-];
+import { parseOrigin } from '../lib/public-origin.mjs';
 
 const REQUIRED_ROUTES = [
   { path: '/', type: 'html', expected: [200] },
@@ -21,10 +15,27 @@ const baseUrls = (process.env.SKYGRID_ROUTE_CHECK_BASE_URLS || '')
   .map((value) => value.trim())
   .filter(Boolean);
 
-const targets = baseUrls.length > 0 ? baseUrls : DEFAULT_BASE_URLS;
+if (baseUrls.length === 0) {
+  console.error('Set SKYGRID_ROUTE_CHECK_BASE_URLS to the public SKYGRID endpoint(s) to check.');
+  process.exit(1);
+}
+let targets;
+let canonical;
+try {
+  targets = [...new Set(baseUrls.map(parseOrigin))];
+  if (process.env.GITHUB_ACTIONS === 'true' && targets.some(url => !url.startsWith('https://'))) {
+    throw new Error('Public checks require HTTPS.');
+  }
+  if (process.env.SKYGRID_REQUIRE_CANONICAL_DOMAIN?.toLowerCase() === 'true') {
+    canonical = parseOrigin(process.env.SKYGRID_BASE_URL);
+    if (!targets.includes(canonical)) throw new Error('Missing canonical target.');
+  }
+} catch {
+  console.error('Supply approved HTTPS origins with no credentials, path, query or fragment. If required, include SKYGRID_BASE_URL in the target list.');
+  process.exit(1);
+}
 const timeoutMs = Number.parseInt(process.env.SKYGRID_ROUTE_CHECK_TIMEOUT_MS || '15000', 10);
 const requireAllTargets = String(process.env.SKYGRID_ROUTE_CHECK_REQUIRE_ALL || '').toLowerCase() === 'true';
-const requireCanonical = String(process.env.SKYGRID_REQUIRE_CANONICAL_DOMAIN || '').toLowerCase() === 'true';
 const targetResults = new Map();
 
 function buildUrl(baseUrl, routePath) {
@@ -36,15 +47,16 @@ async function fetchWithTimeout(url) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       method: 'GET',
-      redirect: 'follow',
+      redirect: 'error',
       signal: controller.signal,
       headers: {
         'user-agent': 'skygrid-route-check/1.1',
         accept: 'application/json,text/html;q=0.9,*/*;q=0.8'
       }
     });
+    return { response, text: await response.text() };
   } finally {
     clearTimeout(timer);
   }
@@ -62,7 +74,14 @@ function validatePayload(route, text, contentType) {
     }
 
     try {
-      JSON.parse(text);
+      const body = JSON.parse(text);
+      if (body?.ok !== true) return 'expected a successful SKYGRID response';
+      if (route.path === '/health.json' && !String(body.service || body.product).includes('SKYGRID')) {
+        return 'unexpected service in health response';
+      }
+      if (route.path.startsWith('/api/pay/quote') && body.quote_only !== true) {
+        return 'expected a quote-only response';
+      }
     } catch (error) {
       return `invalid JSON body: ${error instanceof Error ? error.message : String(error)}`;
     }
@@ -98,9 +117,8 @@ for (const baseUrl of targets) {
     const startedAt = Date.now();
 
     try {
-      const response = await fetchWithTimeout(url);
+      const { response, text } = await fetchWithTimeout(url);
       const elapsedMs = Date.now() - startedAt;
-      const text = await response.text();
       const contentType = response.headers.get('content-type') || '';
       const statusOk = route.expected.includes(response.status);
       const payloadError = statusOk ? validatePayload(route, text, contentType) : null;
@@ -128,8 +146,7 @@ for (const baseUrl of targets) {
 }
 
 const passingTargets = [...targetResults.entries()].filter(([, result]) => result.ok);
-const canonicalResult = targetResults.get(CANONICAL_BASE_URL);
-const fallbackResult = targetResults.get(FALLBACK_BASE_URL);
+const canonicalResult = targetResults.get(canonical);
 const hardFailures = [];
 
 if (requireAllTargets) {
@@ -140,15 +157,8 @@ if (requireAllTargets) {
   for (const result of targetResults.values()) hardFailures.push(...result.failures);
 }
 
-if (requireCanonical && canonicalResult && !canonicalResult.ok) {
+if (!requireAllTargets && passingTargets.length && canonicalResult && !canonicalResult.ok) {
   hardFailures.push(...canonicalResult.failures);
-}
-
-if (canonicalResult && !canonicalResult.ok && fallbackResult?.ok && !requireCanonical && !requireAllTargets) {
-  console.warn('\nSKYGRID canonical domain warning:');
-  console.warn(`- ${CANONICAL_BASE_URL} is not serving required routes yet.`);
-  console.warn(`- ${FALLBACK_BASE_URL} passed all required routes, so CI remains green during domain cutover.`);
-  console.warn('- Attach aurcore.skygrid-protocol.net to the healthy Vercel aura-core project, then set SKYGRID_REQUIRE_CANONICAL_DOMAIN=true.');
 }
 
 if (hardFailures.length > 0) {

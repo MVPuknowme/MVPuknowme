@@ -11,12 +11,20 @@ on:
         options:
           - canonical
           - fallback
+  pull_request:
+    paths:
+      - "postman/**"
+      - "lib/**"
+      - "scripts/run-skygrid-postman-proof.mjs"
+      - "package.json"
+      - ".github/workflows/skygrid-postman-proof-lane.yml"
   push:
     branches:
       - main
       - MVPuknowme
     paths:
       - "postman/**"
+      - "lib/**"
       - "scripts/run-skygrid-postman-proof.mjs"
       - "package.json"
       - ".github/workflows/skygrid-postman-proof-lane.yml"
@@ -27,41 +35,32 @@ permissions:
 jobs:
   postman-proof:
     name: Public runtime proof
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      SKYGRID_PROOF_BASE_URL: https://aurcore.skygrid-protocol.net
-      SKYGRID_FALLBACK_PROOF_URL: https://aura-core.vercel.app
+      SKYGRID_PROOF_BASE_URL: ${{ vars.SKYGRID_PROOF_BASE_URL }}
+      SKYGRID_ROUTE_CHECK_BASE_URLS: ${{ vars.SKYGRID_ROUTE_CHECK_BASE_URLS }}
+      SKYGRID_FALLBACK_PROOF_URL: ${{ vars.SKYGRID_FALLBACK_PROOF_URL }}
       SKYGRID_PROOF_TIMEOUT_MS: "15000"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
         with:
-          version: 10.23.0
+          persist-credentials: false
+
+      - name: Setup pnpm from package.json
+        uses: pnpm/action-setup@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
-
-      - name: Install Newman
-        run: pnpm dlx newman --version
-
-      - name: Run fallback proof on push
-        if: github.event_name == 'push'
-        run: pnpm run proof:postman:fallback
-
-      - name: Run canonical proof on dispatch
-        if: github.event_name == 'workflow_dispatch' && inputs.target == 'canonical'
+      - name: Run primary proof
+        if: github.event_name != 'workflow_dispatch' || inputs.target == 'canonical'
         run: pnpm run proof:postman
 
-      - name: Run fallback proof on dispatch
+      - name: Run explicitly selected fallback proof
         if: github.event_name == 'workflow_dispatch' && inputs.target == 'fallback'
         run: pnpm run proof:postman:fallback

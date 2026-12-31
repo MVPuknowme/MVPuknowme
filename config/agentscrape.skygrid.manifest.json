@@ -13,7 +13,7 @@
     "first_budget_cap_usd": 1.0,
     "default_per_run_cap_usd": false,
     "unit_price_usd": 0.001,
-    "max_calls_per_default_run": false
+    "max_calls_per_default_run": false,
     "stop_on_error": true,
     "stop_on_private_data_detection": true,
     "operator_review_required_before_paid_workflow": true
@@ -89,10 +89,7 @@
   "model": "meta-llama/llama-4-scout-17b-16e-instruct",
   "sentinel": {
     "default": "fail_closed",
-    "before_payment": "nothing"
-      
-      ",
-    ],
+    "before_payment": ["require_operator_review", "deny_payment_execution"],
     "after_response": [
       "hash_output",
       "redact_sensitive_material",
@@ -105,7 +102,6 @@
     "skygrid-protocol.net",
     "aura-sky-skygrid-protocol-staging.b12sites.com",
     "github.com",
-    "vercel.app",
     "mvpuknowme/mvpuknowme.eth"
   ],
   "blocked_targets": [

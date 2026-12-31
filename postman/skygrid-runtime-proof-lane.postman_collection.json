@@ -1,7 +1,8 @@
 {
+  "auth": { "type": "noauth" },
   "info": {
     "name": "SKYGRID Runtime Proof Lane",
-    "description": "Public controlled-pilot proof checks for the SKYGRID Emergency Data On-Ramp. Uses aurcore.skygrid-protocol.net as canonical and verifies advisory/fail-closed posture. No private authorization headers, no payment execution, no device activation, and no production failover.",
+    "description": "Public controlled-pilot proof checks for the SKYGRID Emergency Data On-Ramp. Checks the configured skygrid_base origin for advisory and fail-closed behavior. No private authorization headers, no payment execution, no device activation, and no production failover.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Run a full health check across the SkyGrid / Aura-Core build surfaces and eliminate language confusion between Vercel, AWS Q, Claude in Postman, Linear, Airtable, and B12.
+Run a full health check across the SkyGrid / Aura-Core build surfaces and eliminate language confusion between the public runtime, AWS Q, Claude in Postman, Linear, Airtable, and B12.
 
 ## Canonical service name
 
@@ -18,7 +18,7 @@ SkyGrid Emergency-Ready Infrastructure Preflight
 mode: controlled_pilot
 language: advisory
 sentinel: fail_closed
-public_domain: https://skygrid-protocol.net
+public_origin_variable: SKYGRID_PROOF_BASE_URL
 email_identity: mvpuknowme@skygrid-protocol.net
 ```
 
@@ -27,23 +27,24 @@ email_identity: mvpuknowme@skygrid-protocol.net
 Check:
 
 ```bash
-curl -I https://skygrid-protocol.net/
-curl -I https://skygrid-protocol.net/health.json
+BASE="${SKYGRID_PROOF_BASE_URL:?Set the verified HTTPS origin first}"
+curl -fsS -o /dev/null "$BASE/"
+curl -fsS "$BASE/health.json"
 ```
 
 Pass:
 
-- Domain reaches intended Vercel project.
+- The domain reaches the intended deployment.
 - `/health.json` returns 200.
-- No Vercel `NOT_FOUND` for required public routes.
+- All [monitored routes](../docs/skygrid-domain-operations.md) pass on every configured origin.
 
 Fail signs:
 
-- Domain reaches Vercel but returns `NOT_FOUND`.
+- The domain returns an HTTP error or a paused deployment page.
 - Apex domain points to wrong project.
 - Preview deployment works but production alias fails.
 
-## 2. Vercel route health
+## 2. Public route health
 
 Required routes:
 
@@ -66,7 +67,7 @@ Required routes:
 CLI check:
 
 ```bash
-BASE="https://skygrid-protocol.net"
+BASE="${SKYGRID_PROOF_BASE_URL:?Set the verified HTTPS origin first}"
 
 for path in \
   "/" \
@@ -136,11 +137,7 @@ Import:
 postman/skygrid-runway-validation.postman_collection.json
 ```
 
-Set:
-
-```text
-baseUrl=https://skygrid-protocol.net
-```
+Set `baseUrl` to the same verified origin as `SKYGRID_PROOF_BASE_URL`.
 
 Pass:
 
@@ -154,7 +151,7 @@ Linear should track:
 
 - launch checklist
 - route blockers
-- Vercel fixes
+- public runtime fixes
 - AWS on-ramp work
 - Postman proof results
 - Airtable dashboard updates
@@ -196,7 +193,7 @@ Notes
 Pass:
 
 - Airtable is operations dashboard, not source-of-truth code.
-- Records distinguish B12, Vercel, AWS, Postman, Web3/Base, and Sentinel roles.
+- Records distinguish B12, the public runtime, AWS, Postman, Web3/Base, and Sentinel roles.
 
 ## 7. B12 health
 
@@ -217,7 +214,7 @@ B12 should not do:
 Pass:
 
 - SkyGrid intake page has the canonical email.
-- Buttons point to `https://skygrid-protocol.net` routes.
+- Buttons point to the verified public origin.
 - Public language says controlled pilot, advisory, proof-first.
 
 ## 8. Sentinel safety health
@@ -255,7 +252,7 @@ skygrid_health_report:
   timestamp:
   operator: Michael Vincent Patrick
   domain_status:
-  vercel_routes:
+  public_routes:
   aws_on_ramp:
   postman_validation:
   linear_alignment:

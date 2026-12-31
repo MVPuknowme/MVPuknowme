@@ -1,13 +1,14 @@
 {
   "service": "SKYGRID Emergency Data On-Ramp",
   "network": "Aura-Core",
-  "canonical_app_domain": "https://aurcore.skygrid-protocol.net",
-  "fallback_proof_domain": "https://aura-core.vercel.app",
+  "canonical_app_domain": null,
+  "fallback_proof_domain": null,
   "domain_policy": {
-    "apps_and_interfaces_route_through": "https://aurcore.skygrid-protocol.net",
-    "fallback_usage": "deployment proof and emergency fallback only",
+    "runtime_origin_env": "SKYGRID_BASE_URL",
+    "route_check_origins_env": "SKYGRID_ROUTE_CHECK_BASE_URLS",
+    "fallback_proof_origin_env": "SKYGRID_FALLBACK_PROOF_URL",
+    "fallback_usage": "explicit proof only",
     "stale_targets": [
-      "https://aura-core-t2t5.vercel.app",
       "https://skygrid-protocol.net"
     ]
   },
@@ -16,23 +17,16 @@
     "/health.json",
     "/api/highway/status",
     "/api/highway/postman",
-    "/api/pay/quote?amount=())",
+    "/api/pay/quote?amount=25",
     "/dispatch",
     "/scenarios"
   ],
   "public_guardrails": [
     "controlled-pilot/advisory output only",
-    "public production traffic cutover",
-    "public payment execution",
-    "public private-data transfer",
-    "public device activation",
-    "unsupported emergency-service claims"
-  ],
-  "vercel_dns_intent": {
-    "project": "aura-core",
-    "subdomain": "aurcore",
-    "type": "CNAME",
-    "value": "cname.vercel-dns.com",
-    "note": "Use the exact Vercel-provided target if Vercel displays a project-specific value."
-  }
+    "no public production traffic cutover",
+    "no public payment execution",
+    "no public private-data transfer",
+    "no public device activation",
+    "no unsupported emergency-service claims"
+  ]
 }

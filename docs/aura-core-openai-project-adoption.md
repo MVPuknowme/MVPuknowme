@@ -36,7 +36,7 @@ Do not commit:
 
 - OpenAI API keys
 - GitHub tokens
-- Vercel tokens
+- deployment tokens
 - AWS access keys
 - Stripe secrets
 - full OpenAI project identifiers unless explicitly approved
@@ -58,7 +58,7 @@ Safe to commit:
 - [ ] Add sanitized project inventory to `docs/`.
 - [ ] Create private `.env.example` guidance without real secrets.
 - [ ] Map OpenAI project usage to runtime modules and scripts.
-- [ ] Verify Vercel deployment points to the correct repo and branch.
+- [ ] Verify the deployment points to the correct repo and branch.
 - [ ] Confirm production domain attachment for `skygrid-protocol.net`.
 - [ ] Keep public routes advisory/controlled-pilot only.
 - [ ] Add GitHub Actions health checks for public routes.
@@ -85,12 +85,12 @@ Use the official system name:
 SKYGRID Emergency Data On-Ramp
 ```
 
-Implementation terms such as Vercel, AWS, serverless, API routes, and OpenAI project metadata are allowed only as implementation details. They should not replace the product name.
+Implementation terms such as AWS, API routes, and OpenAI project metadata are allowed only as implementation details. They should not replace the product name.
 
 ## Next command-center actions
 
-1. Keep Cloudflare/Vercel/domain work separate from secret management.
+1. Keep DNS and deployment work separate from secret management.
 2. Use GitHub for sanitized operational records.
 3. Use a private vault or private repository for full identifiers and secrets.
-4. Run a public route check after each Vercel deployment.
-5. Promote the working Vercel deployment only after `/`, `/health.json`, `/api/highway/status`, and quote-only endpoints return healthy responses.
+4. Run the [public route check](skygrid-domain-operations.md) after each deployment.
+5. Confirm all five monitored routes pass on every configured origin before considering promotion.

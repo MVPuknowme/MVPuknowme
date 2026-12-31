@@ -10,7 +10,7 @@
     "start": "node app.js",
     "dev": "node app.js",
     "build": "node -e \"console.log('Aura-Core runtime deployment: no static build required')\"",
-    "vercel-build": "pnpm run build",
+    "test": "node --test tests/*.test.mjs",
     "prod": "AURA_MODE=prod SKYGRID_TRACE=false SKYGRID_LEVEL=info NODE_ENV=production node app.js",
     "deploy": "pnpm run prod",
     "run.config": "node scripts/skygrid-run-config.mjs",
@@ -31,7 +31,6 @@
     "local:ethereum:proof": "pnpm run local:worker:start && pnpm run eth:collection:draft"
   },
   "dependencies": {
-    "ai": "^5.0.0",
     "stripe": "^14.0.0"
   },
   "engines": {

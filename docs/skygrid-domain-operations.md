@@ -1,42 +1,39 @@
 # SKYGRID Domain Operations
 
-## Domain custody goal
+## Verify the public origin
 
-Protect the SKYGRID brand and keep the public front door stable.
+Use the approved public HTTPS origin for SKYGRID Emergency Data On-Ramp. A landing page, a repository URL or a passing local test cannot establish the AWS deployment address. For an AWS target, match its hostname or alias to the intended service and region in the deployment records, then check DNS, TLS and the responses below. Keep credentials, query parameters and paths out of the origin.
 
-The canonical app/interface domain is:
+## Public route check
 
-```text
-https://aurcore.skygrid-protocol.net
+Set the GitHub Actions repository variable `SKYGRID_ROUTE_CHECK_BASE_URLS` to one origin or a comma-separated list of approved origins. The workflow requires at least one target. An empty value fails the job. Every configured origin must return HTTP 200 with the expected content on all five routes.
+
+| GET path | Expected response |
+| --- | --- |
+| `/` | HTML |
+| `/health.json` | JSON health response |
+| `/api/highway/status` | JSON status |
+| `/api/highway/postman` | JSON-compatible proof metadata |
+| `/api/pay/quote?amount=25` | JSON quote only |
+
+To reproduce the workflow from the repository root, set the same target list in the local environment and run the following in PowerShell.
+
+```powershell
+$env:SKYGRID_ROUTE_CHECK_REQUIRE_ALL = 'true'
+node scripts/check-skygrid-public-routes.mjs
 ```
 
-All SKYGRID apps and interfaces should route through this subdomain once DNS and Vercel aliasing are active.
+Record the UTC time, commit, origin, response codes and job link. If a host returns a pause page or an error, keep the incident open. A passing alternate host cannot establish recovery of the failed one.
 
-The verified Vercel fallback/proof target is:
+## Related checks
 
-```text
-https://aura-core.vercel.app
-```
+| Command | Explicit origin |
+| --- | --- |
+| `pnpm run proof:postman` | `SKYGRID_PROOF_BASE_URL`, or the first entry in `SKYGRID_ROUTE_CHECK_BASE_URLS` if unset |
+| `pnpm run local:worker:proof` | `SKYGRID_BASE_URL` |
+| `pnpm run proof:postman:fallback` or `pnpm run local:worker:fallback` | `SKYGRID_FALLBACK_PROOF_URL` for a separately approved fallback |
 
-The internal/team Vercel alias observed healthy for some checks is:
-
-```text
-https://aura-core-mvpuknowme-home-e539c0b1.vercel.app
-```
-
-Do **not** use `https://aura-core-t2t5.vercel.app` as the canonical target. It has returned route `404` during verification and should be treated as a stale/bad route until proven otherwise.
-
-## Live DNS note
-
-At the time of this update, `aurcore.skygrid-protocol.net` was set as canonical in repo configuration, but external DNS still needed to resolve publicly before route checks could pass from all environments.
-
-Required DNS intent:
-
-```text
-CNAME  aurcore  cname.vercel-dns.com
-```
-
-Use the exact Vercel-provided target if Vercel gives a project-specific value.
+Use the local worker only on owner-controlled equipment. See [Local worker start](local-worker-start.md) for approval requirements. The monitor and proof commands do not authorize DNS changes, traffic cutover or deployment.
 
 ## Recommended custody model
 
@@ -49,53 +46,9 @@ Use Cloudflare or another reputable registrar for:
 - account-level MFA
 - WHOIS/privacy redaction where available
 
-Use Vercel for:
+## Retire stale targets
 
-- active public runtime deployment
-- production/preview deployment separation
-- GitHub-driven deploys
-- custom-domain attachment to the correct project
-
-## Standard Vercel DNS pattern
-
-Use the exact DNS records Vercel shows for the target project. Common Vercel values are:
-
-```text
-A      @        76.76.21.21
-CNAME  www      cname.vercel-dns.com
-CNAME  aurcore  cname.vercel-dns.com
-```
-
-Do not assume those values if Vercel displays project-specific instructions.
-
-## Domain attachment checklist
-
-- [ ] Confirm the correct Vercel project owns the working `aura-core.vercel.app` deployment.
-- [ ] Confirm the production branch is the intended branch.
-- [ ] Add `aurcore.skygrid-protocol.net` to the correct Vercel project.
-- [ ] Add DNS record for `aurcore` at the DNS provider.
-- [ ] Remove conflicting domains from any wrong Vercel project if Vercel reports a conflict.
-- [ ] Confirm DNS records at the registrar/DNS provider.
-- [ ] Confirm SSL/TLS is issued and active.
-- [ ] Run `SKYGRID Public Route Check` from GitHub Actions.
-- [ ] Confirm `/`, `/health.json`, `/api/highway/status`, `/api/highway/postman`, and quote-only endpoints return healthy responses.
-
-## Decommission stale route targets
-
-Treat the following as stale unless later revalidated:
-
-```text
-https://aura-core-t2t5.vercel.app
-https://skygrid-protocol.net
-```
-
-Cleanup order:
-
-1. Remove stale targets from public copy and partner outreach.
-2. Remove stale targets from route-check defaults.
-3. Detach any conflicting custom domains from wrong Vercel projects.
-4. Keep a short historical note explaining why each target was retired.
-5. Delete stale Vercel projects only after `aurcore.skygrid-protocol.net` and `aura-core.vercel.app` pass route checks.
+Remove retired origins from active checks, widgets and outreach. Keep past results with their original timestamps and record the reason for retirement. Confirm the replacement passes the public route check before advertising availability.
 
 ## Brand-reservation candidates
 
@@ -128,7 +81,7 @@ aura-core.net
 
 Cloudflare/DNS work is brand custody and traffic steering.
 
-Vercel work is runtime deployment.
+The runtime operator manages deployment and service health.
 
 GitHub work is source, proof, checks, and control ledger.
 

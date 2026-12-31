@@ -17,7 +17,7 @@ A secure HTTPS entry point where emergency, outage, responder, system-health, an
 Correct usage:
 
 - The product is the SKYGRID Emergency Data On-Ramp.
-- Vercel may host a public front door.
+- The public runtime serves advisory routes.
 - AWS may host validation, logging, Lambda/API, and fallback mirrors.
 - Postman validates routes and produces proof.
 - Linear tracks execution.
@@ -43,7 +43,7 @@ A controlled pilot service that verifies infrastructure readiness, route health,
 
 Definition:
 
-A proof-first route map connecting GitHub proof, Vercel runtime, AWS health mirror, Postman validation, Web3/Base status, and dashboard surfaces.
+A proof-first route map connecting GitHub proof, the public runtime, AWS health mirror, Postman validation, Web3/Base status, and dashboard surfaces.
 
 ### Four Reliable Flasks
 
@@ -84,13 +84,9 @@ A saved set of route checks, screenshots, Postman results, commit references, an
 
 ## Tool-specific instruction
 
-### Vercel
+### Public runtime
 
-Role:
-
-Public runtime/front door.
-
-Vercel should serve:
+The public runtime should serve these routes.
 
 - `/`
 - `/health.json`
@@ -104,7 +100,7 @@ Vercel should serve:
 - `/api/pay/quote?amount=25`
 - `/api/stripe/device-link`
 
-Vercel should not be asked to own the whole system. It is the public route layer.
+Verify each configured origin using the [public route check](../docs/skygrid-domain-operations.md).
 
 ### AWS Q / AWS
 
@@ -146,7 +142,7 @@ Marketing/intake/showcase layer. B12 is not the runtime. B12 links to the SkyGri
 
 ```text
 B12 intake/showcase
-  -> Vercel public runtime
+  -> public runtime
   -> SKYGRID Emergency Data On-Ramp
   -> Sentinel policy check
   -> AWS validation/logging/mirror
@@ -184,7 +180,7 @@ Avoid:
 
 Every build check should answer:
 
-1. Does the domain resolve to the intended Vercel project?
+1. Does the domain resolve to the intended service?
 2. Does `/health.json` return a safe 200 response?
 3. Do public routes exist and return useful output?
 4. Does Postman validate routes without overclaiming?

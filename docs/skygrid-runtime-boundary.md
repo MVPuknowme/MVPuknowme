@@ -8,7 +8,7 @@ Use the official name:
 SKYGRID Emergency Data On-Ramp
 ```
 
-Vercel, AWS, OpenAI project metadata, serverless functions, API routes, Node runtime, and GitHub Actions are implementation details. They do not replace the product/system name.
+AWS, OpenAI project metadata, API routes, Node runtime, and GitHub Actions are implementation details. They do not replace the product/system name.
 
 ## Public runtime role
 
@@ -87,15 +87,15 @@ A public deployment is considered minimally healthy when:
 
 If any public route returns `404`, inspect:
 
-1. Vercel project/domain attachment.
-2. Production alias target.
-3. `vercel.json` rewrites.
-4. `api/runtime.mjs` entrypoint.
+1. The configured origin and its DNS records.
+2. The intended service and deployed revision.
+3. Path forwarding rules at the gateway.
+4. The Node HTTP handler and route table.
 5. Runtime logs.
 
 If any public route returns `500`, inspect:
 
-1. Vercel runtime logs.
+1. Service logs for the affected request.
 2. Node runtime version.
 3. ESM import path errors.
 4. Missing environment variables.

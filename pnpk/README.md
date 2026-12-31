@@ -27,7 +27,7 @@ A PNPK file may describe what was checked, what passed, what failed, and what wa
 - Postman collection run metadata
 - Newman CLI validation summaries
 - Kafka bridge event metadata
-- Vercel/AWS route-health checks
+- public route and AWS health checks
 - Sentinel allow/block decisions
 - operator approval state
 - timestamped proof references
@@ -109,6 +109,6 @@ Use PNPK files to exchange proof between:
 - Kafka bridge listeners
 - SkyGrid dashboards
 - Sentinel preflight systems
-- AWS/Vercel health mirrors
+- AWS health mirrors
 - audit/proof packet generators
 - AI agents that need structured proof without unsafe execution

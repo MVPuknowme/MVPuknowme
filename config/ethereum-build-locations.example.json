@@ -10,7 +10,7 @@
     "requires_operator_approval_before_execution": true,
     "allowedToExecute": true
   },
-  "canonical_domain": "https://aurcore.skygrid-protocol.net",
+  "canonical_domain": null,
   "default_lanes": [
     "base",
     "scroll",
